@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover + padding com env(safe-area-inset-*) no CSS: o mapa ocupa a tela inteira do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171320">
+  <meta name="description" content="Find the best-rated Halloween houses near you and the walking way there.">
+  <title>Porchlight Map</title>
+  <!-- Ícone da aba: a mesma abóbora acesa do cabeçalho -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18.5 9.5c0-2.2.6-4 2.3-5.2' stroke='%237a9a3c' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3Cellipse cx='11.5' cy='20.5' rx='7' ry='9' fill='%23d9661f'/%3E%3Cellipse cx='24.5' cy='20.5' rx='7' ry='9' fill='%23d9661f'/%3E%3Cellipse cx='18' cy='20.5' rx='8' ry='10' fill='%23f08a2e'/%3E%3Cpath d='M9 20.5 12 16.5 15 20.5ZM21 20.5 24 16.5 27 20.5ZM10 24H26L24.4 27.2 22 25.8 20 27.6 18 25.8 16 27.6 14 25.8 11.6 27.2Z' fill='%23ffd47a'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Atkinson Hyperlegible: feita para leitura fácil (rua escura, celular na mão). Fraunces: só no nome e nos títulos. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600,100,1&display=swap">
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="map" role="application" aria-label="Halloween map"></div>
+
+    <!-- Barra superior: nome + idioma + "sobre" -->
+    <header id="topbar">
+      <div class="brand">
+        <!-- Abóbora acesa (jack-o'-lantern): o rosto brilha como a luz de uma varanda -->
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <radialGradient id="pl-glow" cx="50%" cy="58%" r="50%">
+              <stop offset="0" stop-color="#ffb547" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#ffb547" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="18" cy="20" r="17" fill="url(#pl-glow)"/>
+          <path d="M18.5 9.5c0-2.2.6-4 2.3-5.2" stroke="#7a9a3c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <ellipse cx="11.5" cy="20.5" rx="7" ry="9" fill="#d9661f"/>
+          <ellipse cx="24.5" cy="20.5" rx="7" ry="9" fill="#d9661f"/>
+          <ellipse cx="18" cy="20.5" rx="8" ry="10" fill="#f08a2e"/>
+          <path class="face" d="M9 20.5 12 16.5 15 20.5ZM21 20.5 24 16.5 27 20.5ZM16.7 22.6 18 20.9 19.3 22.6ZM10 24H26L24.4 27.2 22 25.8 20 27.6 18 25.8 16 27.6 14 25.8 11.6 27.2Z" fill="#ffd47a"/>
+        </svg>
+        <div>
+          <h1>Porchlight</h1>
+          <p class="brand-tag" data-i18n="brandTag">Halloween map</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-about" class="icon-btn" aria-label="About this map" data-i18n-aria="about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filtros por categoria -->
+    <div id="chips" role="toolbar" aria-label="Filters"></div>
+
+    <!-- Mira usada para posicionar a casa no fluxo "Adicionar minha casa" -->
+    <div id="crosshair" aria-hidden="true">
+      <svg viewBox="0 0 34 44" width="40" height="52">
+        <path d="M17 42s14-14.2 14-25A14 14 0 0 0 3 17c0 10.8 14 25 14 25z" fill="#ffb547" stroke="#171320" stroke-width="2"/>
+        <circle cx="17" cy="17" r="5.5" fill="#171320"/>
+      </svg>
+      <span class="cross-shadow"></span>
+    </div>
+
+    <button type="button" id="btn-locate" class="fab" aria-label="Show my location" data-i18n-aria="locate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" class="fill"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
+
+    <!-- Folha inferior (celular) / coluna lateral (computador) -->
+    <section id="sheet" data-state="peek" aria-label="Details">
+      <button type="button" id="sheet-handle" aria-expanded="false" aria-label="Expand" data-i18n-aria="expand"><span></span></button>
+      <div id="sheet-body"></div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript><p class="noscript">This map needs JavaScript. / Este mapa precisa de JavaScript.</p></noscript>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="js/us.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
